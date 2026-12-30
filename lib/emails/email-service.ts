@@ -139,8 +139,9 @@ export const emailService = {
     email: string;
     url: string;
     name: string;
-  }) =>
-    sendEmail({
+  }) => {
+    console.log(`Sending forgot password email to`, params);
+    await sendEmail({
       component: ForgotPasswordEmail,
       receiver: params.email,
       subject: `Reset your ${appName} password`,
@@ -151,7 +152,8 @@ export const emailService = {
         resetUrl: params.url,
         appName,
       },
-    }),
+    });
+  },
 
   sendPasswordChangeConfirmationEmail: async (params: {
     email: string;

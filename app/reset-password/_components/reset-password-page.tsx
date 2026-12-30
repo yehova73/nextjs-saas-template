@@ -85,9 +85,13 @@ export default function ResetPasswordPage() {
       if (reset === "success") {
         setIsSuccess(true);
       } else if (reset === "invalid-password") {
-        toast.error("Password must be at least 8 characters and no more than 72 bytes.");
+        toast.error(
+          "Password must be at least 8 characters and no more than 72 bytes.",
+        );
       } else {
-        toast.error("This reset link is invalid or expired. Request a new one.");
+        toast.error(
+          "This reset link is invalid or expired. Request a new one.",
+        );
         router.replace("/");
       }
     } catch {
@@ -132,12 +136,12 @@ export default function ResetPasswordPage() {
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
 
-                <Button className="w-full" size="lg">
-                  <Link href="/?action=login">
+                <Link href="/?action=login" passHref>
+                  <Button className="w-full" size="lg">
                     <ArrowLeft className="h-5 w-5" />
                     Go to login
-                  </Link>
-                </Button>
+                  </Button>
+                </Link>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
