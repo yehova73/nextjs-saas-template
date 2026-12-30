@@ -9,7 +9,7 @@ import { Adapter } from "next-auth/adapters";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { handleNewUserFields } from "@/actions/account/account";
 import { emailService } from "./emails/email-service";
-// import { emailService } from "./emails/email-service";
+import { getRequestClientIp, isRateLimitAllowed } from "./rate-limit";
 
 export const authPrismaAdapter = PrismaAdapter(prisma) as Adapter;
 
@@ -30,13 +30,38 @@ export const authOptions: NextAuthOptions = {
         password: {},
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          throw new Error("Please enter an email or password");
+        const email =
+          typeof credentials?.email === "string"
+            ? credentials.email.trim().toLowerCase()
+            : "";
+        let allowed: boolean;
+        try {
+          allowed = await isRateLimitAllowed("signIn", [
+            await getRequestClientIp(),
+            `email:${email || "missing"}`,
+          ]);
+        } catch (error) {
+          console.error(
+            "Credential sign-in rate limiting is unavailable.",
+            error instanceof Error ? error.name : "Unknown error.",
+          );
+          throw new Error("Sign in is temporarily unavailable. Try again later.");
         }
+        if (!allowed) {
+          throw new Error("Too many sign-in attempts. Try again later.");
+        }
+
+        if (
+          !email ||
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+          typeof credentials?.password !== "string" ||
+          Buffer.byteLength(credentials.password, "utf8") > 72
+        ) {
+          throw new Error("Please enter an email and password.");
+        }
+
         const user = await prisma.user.findFirst({
-          where: {
-            email: credentials.email,
-          },
+          where: { email },
         });
 
         if (!user) {
@@ -62,7 +87,9 @@ export const authOptions: NextAuthOptions = {
           user.image ||
           `https://api.dicebear.com/10.x/clay/svg?seed=${user.id}`;
         return {
-          ...user,
+          id: user.id,
+          name: user.name,
+          email: user.email,
           image: avatarUrl,
         };
       },
@@ -71,48 +98,62 @@ export const authOptions: NextAuthOptions = {
     GoogleProvider({
       clientId: process.env.NEXTAUTH_GOOGLE_CLIENT_ID!,
       clientSecret: process.env.NEXTAUTH_GOOGLE_CLIENT_SECRET!,
-      allowDangerousEmailAccountLinking: true,
+      allowDangerousEmailAccountLinking: false,
     }),
 
     EmailProvider({
       sendVerificationRequest: async (params) => {
+        const allowed = await isRateLimitAllowed("magicLink", [
+          await getRequestClientIp(),
+          `email:${params.identifier}`,
+        ]);
+        if (!allowed) {
+          throw new Error("Too many sign-in link requests. Try again later.");
+        }
         await emailService.sendMagicLinkEmail(params);
       },
     }),
   ],
   callbacks: {
-    jwt: async ({ token, trigger, session, user }) => {
-      // Handle updates triggered via session.update
-      if (trigger === "update" && session) {
-        if (session.name) token.name = session.name;
-        if (session.email) token.email = session.email;
-        if (session.id) token.id = session.id;
-      }
-
+    jwt: async ({ token, user }) => {
       if (user) {
-        return {
-          ...token,
-          id: user.id,
-        };
+        token.id = user.id;
       }
 
       return token;
     },
 
     session: async ({ session, token }) => {
-      if (session.user && token.picture) {
-        session.user.image = token.picture as string;
+      const userId =
+        typeof token.id === "string" ? token.id : token.sub;
+      if (!userId || !session.user) {
+        return { ...session, user: undefined };
       }
-      if (session.user) {
-        return {
-          ...session,
-          user: {
-            ...session.user,
-            id: token.id ?? token.sub,
-          },
-        };
+
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          image: true,
+          deletedAt: true,
+        },
+      });
+      if (!user || user.deletedAt) {
+        return { ...session, user: undefined };
       }
-      return session;
+
+      return {
+        ...session,
+        user: {
+          ...session.user,
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          image: user.image,
+        },
+      };
     },
     signIn: async ({ user, account }) => {
       const existingUser = await prisma.user.findUnique({
@@ -185,10 +226,19 @@ export const authOptions: NextAuthOptions = {
     createUser: async ({ user }) => {
       await handleNewUserFields(user.id);
       if (user.email) {
-        await emailService.sendWelcomeEmail({
-          email: user.email,
-          name: user.name || "",
-        });
+        try {
+          await emailService.sendWelcomeEmail({
+            email: user.email,
+            name: user.name || "",
+          });
+        } catch (error) {
+          console.error(
+            "User was created, but its welcome email could not be delivered.",
+            error instanceof Error
+              ? error.name
+              : "Unknown error.",
+          );
+        }
       }
     },
   },

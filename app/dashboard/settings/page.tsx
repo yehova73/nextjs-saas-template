@@ -15,6 +15,7 @@ export default async function SettingsPage() {
     select: {
       email: true,
       password: true,
+      name: true,
     },
   });
 
@@ -25,7 +26,10 @@ export default async function SettingsPage() {
           title="Account Settings"
           description="Manage your account and preferences"
         />
-        <AccountSettings email={details?.email || ""} />
+        <AccountSettings
+          email={details?.email || ""}
+          name={details?.name || ""}
+        />
         <AccountSettingsDangerZone />
       </div>
       <ChangePasswordModal hasPassword={!!details?.password} />

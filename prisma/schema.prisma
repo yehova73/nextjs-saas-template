@@ -86,3 +86,12 @@ model ChangePasswordToken {
   invalidatedAt DateTime?
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
+
+model ContactRequest {
+  id        String @id @default(cuid())
+  firstName String
+  lastName  String
+  subject   String
+  email     String
+  message   String
+}

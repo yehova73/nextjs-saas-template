@@ -16,7 +16,7 @@ export type ServerActionMessageDetail = {
 };
 
 export type ServerActionResponse<
-  TData = any,
+  TData = unknown,
   TError = ServerActionMessageDetail,
 > = {
   status: ServerActionStatus;
@@ -25,7 +25,10 @@ export type ServerActionResponse<
   requireRefresh?: boolean; // if true, the client should refresh data after this action
 };
 
-export type ServerActionFn<TArgs extends any[] = any[], TResult = any> = (
+export type ServerActionFn<
+  TArgs extends never[] = never[],
+  TResult = unknown,
+> = (
   ...args: TArgs
 ) => Promise<ServerActionResponse<TResult>>;
 
@@ -55,7 +58,7 @@ export function useServerAction<F extends ServerActionFn>(
     async (...args: Parameters<F>) => {
       setLoading(true);
       try {
-        const res = (await action(...args)) as Awaited<ReturnType<F>>;
+        const res = await action(...args);
         if (res.requireRefresh) {
           router.refresh();
         }

@@ -8,6 +8,7 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuthModal } from "./use-auth-modal";
+import { appName } from "@/lib/site-config";
 
 export const SignInView: React.FC<{
   setLoading: (loading: boolean) => void;
@@ -124,7 +125,7 @@ export const SignInView: React.FC<{
 
       {showCreateAccountLink && (
         <p className="text-xs text-center text-muted-foreground">
-          New to Snappa.dev?
+          New to {appName}?
           <button
             type="button"
             onClick={onCreateAccountClick}

@@ -6,28 +6,19 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuPortal,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Building2,
-  ClipboardCheck,
   LogOut,
   MessageCircleQuestionMark,
   Moon,
-  Plus,
   Settings,
   Sun,
-  UserPlus,
 } from "lucide-react";
-import { signOut, useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
 import { toast } from "sonner";
 
 declare global {
@@ -45,7 +36,6 @@ export const UserDropdown: React.FC<{
 }> = ({ user }) => {
   const router = useRouter();
   const { setTheme, theme } = useTheme();
-  const { update } = useSession();
 
   return (
     <DropdownMenu>
@@ -83,7 +73,7 @@ export const UserDropdown: React.FC<{
                 toast.error("Support widget is not ready yet");
                 return;
               }
-              (window.snappa as any).open("screenshot");
+              window.snappa.show("screenshot");
             }}
           >
             <MessageCircleQuestionMark /> Support

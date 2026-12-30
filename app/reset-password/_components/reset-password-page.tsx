@@ -44,14 +44,21 @@ export default function ResetPasswordPage() {
     }
 
     (async () => {
-      const isValid = await verifyResetPasswordTokenAction(token);
-      if (!isValid) {
-        toast.error("Invalid or expired token", {
-          description: "Please request a new password reset.",
-        });
+      try {
+        const isValid = await verifyResetPasswordTokenAction(token);
+        if (!isValid) {
+          toast.error("Invalid or expired token", {
+            description: "Please request a new password reset.",
+          });
+          router.replace("/");
+          return;
+        }
+      } catch {
+        toast.error("We could not validate this reset link. Try again later.");
         router.replace("/");
+      } finally {
+        setValidatingTokenLoading(false);
       }
-      setValidatingTokenLoading(false);
     })();
   }, [token, router]);
 
@@ -64,14 +71,30 @@ export default function ResetPasswordPage() {
       });
       return;
     }
+    if (new TextEncoder().encode(password).length > 72) {
+      toast.error("Password must be no more than 72 bytes.");
+      return;
+    }
 
     setIsLoading(true);
-    await confirmResetPasswordAction({
-      passowrd: password,
-      tokenId: token!,
-    });
-    setIsLoading(false);
-    setIsSuccess(true);
+    try {
+      const reset = await confirmResetPasswordAction({
+        password,
+        tokenId: token!,
+      });
+      if (reset === "success") {
+        setIsSuccess(true);
+      } else if (reset === "invalid-password") {
+        toast.error("Password must be at least 8 characters and no more than 72 bytes.");
+      } else {
+        toast.error("This reset link is invalid or expired. Request a new one.");
+        router.replace("/");
+      }
+    } catch {
+      toast.error("We could not reset your password. Try again later.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (validatingTokenLoading) {
@@ -125,6 +148,7 @@ export default function ResetPasswordPage() {
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    minLength={8}
                     required
                     disabled={isLoading}
                   />
@@ -137,6 +161,7 @@ export default function ResetPasswordPage() {
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
+                    minLength={8}
                     required
                     disabled={isLoading}
                   />

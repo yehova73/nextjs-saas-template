@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { CheckCircle2, Loader2, Mail } from "lucide-react";
 import { useState } from "react";
 import useServerAction from "@/hooks/use-server-action";
+import { toast } from "sonner";
 
 export const ForgotPasswordView: React.FC<{
   onBackClick: () => void;
@@ -17,9 +18,13 @@ export const ForgotPasswordView: React.FC<{
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const data = await sendReset(email);
-    if (data !== null) {
-      setSent(true);
+    try {
+      const data = await sendReset(email);
+      if (data !== null) {
+        setSent(true);
+      }
+    } catch {
+      toast.error("We could not process that request. Try again later.");
     }
   };
   return (
@@ -31,8 +36,9 @@ export const ForgotPasswordView: React.FC<{
           </div>
           <h2 className="text-lg font-semibold">Check your inbox</h2>
           <p className="text-sm text-muted-foreground">
-            We sent instructions to reset your password to{" "}
-            <span className="font-medium text-foreground">{email}</span>.
+            If an account exists for{" "}
+            <span className="font-medium text-foreground">{email}</span>, reset
+            instructions will arrive shortly.
           </p>
           <p className="text-sm text-muted-foreground">
             If you don’t see it, check your spam folder or try again.
@@ -48,7 +54,10 @@ export const ForgotPasswordView: React.FC<{
         </div>
       )}
       {!sent && (
-        <>
+        <form
+          className="space-y-4"
+          onSubmit={handleSubmit}
+        >
           <div className="space-y-1.5">
             <Label htmlFor="email" className="text-xs text-muted-foreground">
               Email
@@ -60,6 +69,7 @@ export const ForgotPasswordView: React.FC<{
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                required
                 placeholder="you@company.com"
                 className="pl-9 h-10 autofill:bg-transparent"
               />
@@ -68,7 +78,6 @@ export const ForgotPasswordView: React.FC<{
           <Button
             type="submit"
             disabled={loading}
-            onClick={handleSubmit}
             className="w-full h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
           >
             {loading ? (
@@ -89,7 +98,7 @@ export const ForgotPasswordView: React.FC<{
               Back to sign in
             </button>
           </p>
-        </>
+        </form>
       )}
     </div>
   );

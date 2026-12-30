@@ -33,22 +33,26 @@ export const MagicLinkView: React.FC<{
       return;
     }
     setLoading(true);
-    const result = await signIn("email", {
-      email,
-      redirect: false,
-      callbackUrl:
-        callbackUrl ||
-        (claimAnonymousAccountId
-          ? `/api/claim?accountId=${claimAnonymousAccountId}`
-          : "/app"),
-    });
-    if (result?.error) {
-      toast.error(result.error);
+    try {
+      const result = await signIn("email", {
+        email,
+        redirect: false,
+        callbackUrl:
+          callbackUrl ||
+          (claimAnonymousAccountId
+            ? `/api/claim?accountId=${claimAnonymousAccountId}`
+            : "/dashboard"),
+      });
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+      setSent(true);
+    } catch {
+      toast.error("We could not send a sign-in link. Try again later.");
+    } finally {
       setLoading(false);
-      return;
     }
-    setSent(true);
-    setLoading(false);
   }
 
   return (
@@ -60,7 +64,7 @@ export const MagicLinkView: React.FC<{
           </div>
           <h2 className="text-lg font-semibold">Check your inbox</h2>
           <p className="text-sm text-muted-foreground">
-            We sent instructions to reset your password to{" "}
+            We sent a sign-in link to{" "}
             <span className="font-medium text-foreground">{email}</span>.
           </p>
           <p className="text-sm text-muted-foreground">
@@ -77,7 +81,7 @@ export const MagicLinkView: React.FC<{
         </div>
       )}
       {!sent && (
-        <>
+        <form className="space-y-4" onSubmit={handleSendMagicLink}>
           <div className="space-y-1.5">
             <Label htmlFor="email" className="text-xs text-muted-foreground">
               Email
@@ -90,6 +94,7 @@ export const MagicLinkView: React.FC<{
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={emailDisabled}
+                required
                 placeholder="you@company.com"
                 className="pl-9 h-10 bg-white/10 autofill:bg-transparent "
               />
@@ -98,7 +103,6 @@ export const MagicLinkView: React.FC<{
           <Button
             type="submit"
             disabled={loading}
-            onClick={handleSendMagicLink}
             className="w-full h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
           >
             {loading ? (
@@ -119,7 +123,7 @@ export const MagicLinkView: React.FC<{
               Back to sign in
             </button>
           </p>
-        </>
+        </form>
       )}
     </div>
   );

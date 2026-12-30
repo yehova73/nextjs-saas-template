@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
 import clsx from "clsx";
 import Link from "next/link";
+import { appName, appTagline } from "@/lib/site-config";
 
 interface LogoProps {
   size?: "sm" | "md";
@@ -92,20 +92,7 @@ export const Logo: React.FC<LogoProps> = ({
                   fontFamily: "'Fraunces', Georgia, serif",
                 }}
               >
-                Snappa
-                <div
-                  className={cn(
-                    "ml-0.5 text-xs font-semibold bg-ink text-cream p-1 text-[8px] w-min px-1.5  h-[16px] rounded-[4px] ",
-                    variant === "default"
-                      ? "bg-ink text-cream"
-                      : "bg-cream text-ink",
-                    size === "sm"
-                      ? "text-[6px] h-[8px] py-0 px-1"
-                      : "text-[8px] h-[16px]",
-                  )}
-                >
-                  .dev
-                </div>
+                {appName}
               </div>
               <div
                 className={clsx(
@@ -119,7 +106,7 @@ export const Logo: React.FC<LogoProps> = ({
                     "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
                 }}
               >
-                High-Context Visual Feedback
+                {appTagline}
               </div>
             </div>
           )}

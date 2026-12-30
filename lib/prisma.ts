@@ -4,7 +4,6 @@ import { PrismaClient } from "../generated/prisma/client";
 
 // This ensures a single instance of Prisma in development
 declare global {
-  // eslint-disable-next-line no-var
   var prisma: PrismaClient | undefined;
 }
 

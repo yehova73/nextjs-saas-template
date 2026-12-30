@@ -7,7 +7,6 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { UserDropdown } from "@/components/user-dropdown";
-import { prisma } from "@/lib/prisma";
 import { ThemeProvider } from "next-themes";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";

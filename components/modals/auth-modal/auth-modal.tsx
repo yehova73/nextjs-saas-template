@@ -38,7 +38,7 @@ export function AuthModal() {
     if (actionParam === "login") {
       openDialog("signin");
     }
-  }, [actionParam]);
+  }, [actionParam, openDialog]);
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout> | undefined;

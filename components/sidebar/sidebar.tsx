@@ -3,40 +3,29 @@
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ChevronRight, LayoutDashboard, Settings } from "lucide-react";
-import { useSession } from "next-auth/react";
+import { LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "../ui/collapsible";
 import { Logo } from "../logo";
+import type { ReactNode } from "react";
 
-export const AppSidebar: React.FC<{}> = ({}) => {
+export function AppSidebar() {
   const path = usePathname();
   const { open } = useSidebar();
-  const { data: session } = useSession();
 
   const navItems: {
     title: string;
     url: string;
-    icon: React.ReactNode;
-    items?: { title: string; url: string; icon: React.ReactNode }[];
+    icon: ReactNode;
+    items?: { title: string; url: string; icon: ReactNode }[];
   }[] = [
     {
       title: "Overview",
@@ -66,29 +55,7 @@ export const AppSidebar: React.FC<{}> = ({}) => {
           </SidebarMenu>
         </SidebarGroup>
 
-        {open && (
-          <SidebarFooter className="mt-auto pb-2">
-            {/* {subscription.isTrial && (
-              <>
-                <Card className="w-full bg-blue-200 border-blue-300/50">
-                  <CardHeader>
-                    <CardTitle className="text-sm">Free Plan</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    <Button
-                      onClick={() => router.push(`/app/billing`)}
-                      className="mt-2 w-full"
-                    >
-                      Upgrade Now
-                    </Button>
-                  </CardContent>
-                </Card>
-                <Separator />
-              </>
-            )} */}
-          </SidebarFooter>
-        )}
       </SidebarContent>
     </Sidebar>
   );
-};
+}
